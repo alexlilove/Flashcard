@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Карточки‑запоминалки — Наборы</title>
+  <style>
+    :root {
+      --bg: #0f172a; /* slate-900 */
+      --panel: #111827; /* gray-900 */
+      --muted: #94a3b8; /* slate-400 */
+      --text: #e5e7eb; /* gray-200 */
+      --accent: #22d3ee; /* cyan-400 */
+      --accent-2: #34d399; /* emerald-400 */
+      --danger: #f87171; /* red-400 */
+      --warn: #fbbf24; /* amber-400 */
+      --card: #1f2937; /* gray-800 */
+      --shadow: 0 10px 25px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 80% -10%, rgba(34,211,238,.08), transparent 0%),
+                  radial-gradient(900px 700px at -10% 120%, rgba(52,211,153,.08), transparent 0%),
+                  var(--bg);
+      color: var(--text);
+    }
+    header {
+      top: 0; z-index: 5;
+      background: rgba(17,24,39,.8);
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+     
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 16px; }
+    .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    h1 { font-weight: 800; letter-spacing: .2px; margin: 10px 0; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,.1);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      color: var(--text); padding: 10px 14px; border-radius: 12px; cursor: pointer; user-select: none;
+      transition: transform .06s ease, border-color .2s ease, background .2s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,.2); }
+    .btn:active { transform: translateY(0); }
+    .btn.primary { border-color: rgba(34,211,238,.45); box-shadow: inset 0 0 0 1px rgba(34,211,238,.25); }
+    .btn.success { border-color: rgba(52,211,153,.45); box-shadow: inset 0 0 0 1px rgba(52,211,153,.25); }
+    .btn.danger { border-color: rgba(248,113,113,.45); box-shadow: inset 0 0 0 1px rgba(248,113,113,.25); }
+    .btn.warn { border-color: rgba(251,191,36,.45); box-shadow: inset 0 0 0 1px rgba(251,191,36,.25); }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+    .folder {
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border: none; border-radius: var(--radius); padding: 16px; cursor: pointer; position: relative;
+      box-shadow: var(--shadow);
+    }
+    .folder:hover { border-color: rgba(255,255,255,.18); }
+    .folder .title { display: flex; gap: 8px; align-items: center; font-weight: 700; }
+    .folder .title input { width: 100%; background: transparent; border: none; color: var(--text); font-weight: 700; font-size: 16px; outline: none; padding: 4px 6px; border-radius: 8px; }
+    .folder .meta { color: var(--muted); font-size: 12px; margin-top: 6px; }
+    .folder .actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
+
+    .panel { background: linear-gradient(180deg, rgba(254,254,254,.06), rgba(254,254,254,.02)); border: none; border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+    .field { display: grid; gap: 6px; margin-bottom: 12px; }
+    .field label { color: var(--muted); font-size: 12px; }
+    .input, textarea, select { background: #0b1220; color: var(--text); border: none; border-radius: 12px; padding: 10px 12px; outline: none; width: 220px; }
+    textarea { min-height: 80px; resize: vertical; }
+    
+   .input-small {
+  width: 200px !important;
+  background: #0b1220 !important;
+  color: var(--text) !important;
+  border: none !important;
+  border-radius: 12px !important;
+  padding: 10px 12px !important;
+  outline: none !important;
+}
+
+/* Удалите этот блок, так как он больше не нужен */
+/*
+.item .edit-cap {
+    width: 100px;
+    background-color: #1a365d;
+    color: #e2e8f0;
+    border: 1px solid #2d3748;
+}
+*/
+
+.item .edit-cap {
+    width: 600px; /* Новая длина инпута */
+    background-color: #1a365d; /* Новый цвет фона */
+    color: #e2e8f0; /* Новый цвет текста */
+    border: 1px solid #2d3748; /* Новая граница */}
+
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip { border: 1px dashed rgba(255,255,255,.18); padding: 4px 8px; border-radius: 999px; font-size: 12px; color: var(--muted); }
+
+    /* Card viewer */
+    .study-wrap { position: relative; height: calc(100svh - 140px); display: grid; place-items: center; margin-top: -50px; margin-left: -13px;}
+    .card3d {
+      width: min(680px, 92vw); height: min(420px, 62vh);
+      perspective: 1200px; position: relative; margin-top: 20px auto !important;
+      z-index: 1;
+    }
+    .card-face {
+      position: absolute; inset: 0; border-radius: 18px; display: grid; grid-template-rows: 1fr auto;
+      padding: 18px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.07));
+      border: none; box-shadow: var(--shadow);
+    }
+    .card-inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .5s ease; }
+    .card3d.flipped .card-inner { transform: rotateY(180deg); }
+    .card-face.back { transform: rotateY(180deg); }
+    .card-content { overflow: auto; padding-right: 4px; }
+    .card-content img { max-width: 100%; border-radius: 12px; margin-top: 10px; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; }
+
+   .study-actions {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  margin-top: -110px !important;
+  
+  bottom: 20px; /* Отступ от нижнего края */
+  
+  z-index: 50 !important; /* Чтобы кнопки были поверх других элементов */
+   
+  padding: 11px 15px;
+  
+  border: none;
+  
+}
+    .big { font-size: 17px; padding: 14px 18px; border-radius: 16px; }
+
+    .list { display: grid; gap: 10px; }
+    .item { display: grid; width: 330px; gap: 10px; grid-template-columns: 1fr auto; align-items: start; padding: 12px; border: none; border-radius: 12px; background: linear-gradient(#383D58, #222742);}
+    
+   
+.item .btnDelete {
+  position: relative;
+  left: -70px; /* Сдвигаем каждую кнопку отдельно */
+  padding: 8px;
+  height: 27px;
+}
+
+    .hidden { display: none !important; }
+
+    .hint { color: var(--muted); font-size: 12px; }
+
+    @media (max-width: 520px) {
+      .card3d { height: min(420px, 58vh); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap row" id="topbar">
+      <button class="btn" id="btnBack" title="Назад">⬅️</button>
+      <h1 id="title">Наборы карточек</h1>
+      <span style="flex:1"></span>
+      <button class="btn warn" id="btnReset" title="Сбросить неугаданные карточки">♻️ Сброс</button>
+      <button class="btn danger hidden" id="btnExitStudyTop">Завершить</button>
+    </div>
+  </header>
+
+  <main class="wrap" id="app">
+    <!-- HOME VIEW -->
+    <section id="viewHome">
+      <div class="row" style="justify-content: space-between; align-items: end;">
+        <div>
+          <h2 style="margin: 8px 0 2px">Ваши наборы</h2>
+          
+        </div>
+        <button class="btn primary" id="btnNewSet">Новый набор</button>
+      </div>
+      <div class="grid" id="setsGrid" style="margin-top:14px"></div>
+    </section>
+
+    <!-- SET VIEW -->
+    <section id="viewSet" class="hidden">
+      <div class="row" style="justify-content: space-between; align-items: end;">
+        <div>
+          <h2 id="setName" style="margin:8px 0 2px"></h2>
+          
+        </div>
+       <div class="row">
+  <button class="btn danger" id="btnDeleteSet">Удалить набор</button>
+  <button class="btn warn" id="btnResetSet">Сбросить неугаданные</button>
+  <button class="btn success" id="btnStartStudy">Старт</button>
+</div>
+      </div>
+
+      <div class="panel" style="margin-top:14px">
+  <h3 style="margin-top:0">Добавьте карточку</h3>
+  <div class="row" style="align-items: start">
+    <div style="flex:1; min-width: 240px;">
+      <div class="field">
+        <label>Лицевая сторона — вопрос или термин</label>
+        <textarea id="frontInput" placeholder="Введите"></textarea>
+      </div>
+      <div class="row" style="align-items:end">
+        <div class="field" style="flex:1">
+          <label>Картинка (необязательно)</label>
+          <input type="file" id="frontImgInput" accept="image/*" class="input" />
+        </div>
+        <div class="field" style="flex:1">
+          <label>Подпись к картинке</label>
+          <input type="text" id="frontImgCaption" class="input" placeholder="Введите" />
+        </div>
+      </div>
+    </div>
+    <div style="flex:1; min-width: 240px;">
+      <div class="field">
+        <label>Обратная сторона — ответ или перевод</label>
+        <textarea id="backInput" placeholder="Введите"></textarea>
+      </div>
+      <div class="row" style="align-items:end">
+        <div class="field" style="flex:1">
+          <label>Картинка (необязательно)</label>
+          <input type="file" id="backImgInput" accept="image/*" class="input" />
+        </div>
+        <div class="field" style="flex:1">
+          <label>Подпись к картинке</label>
+          <input type="text" id="backImgCaption" class="input" placeholder="Введите" />
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row" style="justify-content: flex-end">
+    <button class="btn" id="btnClearForm">Очистить</button>
+    <button class="btn primary" id="btnAddCard">Сохранить</button>
+  </div>
+</div>
+
+      <div class="panel" style="margin-top:14px">
+        <h3 style="margin-top:0">Все карточки </h3>
+        <div class="list" id="cardsList"></div>
+      </div>
+    </section>
+
+    <!-- STUDY VIEW -->
+    <section id="viewStudy" class="hidden">
+      <div class="row" style="justify-content: space-between; align-items: center;">
+        <div class="chips">
+          <span class="chip" id="progressChip">0 / 0</span>
+          <span class="chip" id="leftChip">Можно смахивать карточки</span>
+          <span class="chip">Нажмите, чтобы перевернуть</span>
+        </div>
+       
+      </div>
+
+      <div class="study-wrap">
+        <div class="card3d" id="studyCard">
+          <div class="card-inner">
+            <article class="card-face front">
+              <div class="card-content" id="frontView"></div>
+              <div class="card-footer"><span>Вопрос</span><span id="frontCount"></span></div>
+            </article>
+            <article class="card-face back">
+              <div class="card-content" id="backView"></div>
+              <div class="card-footer"><span>Ответ</span><span id="backCount"></span></div>
+            </article>
+          </div>
+        </div>
+        <div class="study-actions">
+        <button class="btn danger big" id="btnWrong">Неверно 👈</button>
+        <button class="btn big" id="btnFlip">Показать ответ</button>
+        <button class="btn success big" id="btnRight">Верно 👉</button>
+      </div>
+      </div>
+
+      
+    </section>
+
+    <!-- RESULTS VIEW -->
+    <section id="viewResults" class="hidden">
+      <div class="row" style="justify-content: space-between; align-items: center;">
+        <h2 style="margin:8px 0">Результаты</h2>
+        
+          <button class="btn" id="btnResultsHome">К набору</button>
+          <button class="btn success" id="btnRetryWrong">🔁 Повторить ошибочные</button>
+        
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <h3 style="margin-top:0">Карточки, которые вы не угадали:</h3>
+        <div class="list" id="wrongList"></div>
+      </div>
+    </section>
+  </main>
+
+ <template id="cardItemTmpl">
+  <div class="item">
+    <div>
+      <div class="field">
+        <label>Лицевая сторона</label>
+        <textarea class="front edit-front"></textarea>
+      </div>
+      <div class="row" style="align-items:end">
+        <div class="field" style="flex:1">
+          <label>Картинка (лицевая)</label>
+          <input type="file" class="front-img edit-front-img" accept="image/*" />
+        </div>
+        <div class="field" style="flex:1">
+          <label>Подпись</label>
+          <input type="text" class="front-imgcap edit-front-cap input-small" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Обратная сторона</label>
+        <textarea class="back edit-back"></textarea>
+      </div>
+      <div class="row" style="align-items:end">
+        <div class="field" style="flex:1">
+          <label>Картинка (обратная)</label>
+          <input type="file" class="back-img edit-back-img" accept="image/*" />
+        </div>
+        <div class="field" style="flex:1">
+          <label>Подпись</label>
+          <input type="text" class="back-imgcap edit-back-cap input-small" />
+        </div>
+      </div>
+      <div class="hint">Изменения сохраняются</div>
+    </div>
+    <div class="row" style="flex-direction: column; gap:8px;">
+      <button class="btn danger btnDelete">×</button>
+    </div>
+  </div>
+</template>
+
+  <script>
+    // ----------------------- Persistence -----------------------
+    const LS_KEY = 'flashSets.v1';
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    function uid() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+
+    const db = {
+      load() {
+        try { return JSON.parse(localStorage.getItem(LS_KEY)) || { sets: [] }; }
+        catch(e){ return { sets: [] }; }
+      },
+      save(data) { localStorage.setItem(LS_KEY, JSON.stringify(data)); },
+     reset() { 
+    const data = db.load();
+    // Очищаем список неугаданных карточек из ВСЕХ наборов
+    data.sets.forEach(set => {
+      set.wrongCards = [];
+    });
+    db.save(data);
+    location.reload();
+  },
+  resetSet(setId) {
+    const data = db.load();
+    const set = data.sets.find(s => s.id === setId);
+    if (set) {
+      set.wrongCards = [];
+      db.save(data);
+    }
+  }
+    };
+
+    function ensureDemo() {
+      const data = db.load();
+      if (data.sets.length === 0) {
+        const demo = {
+          id: uid(), name: 'Английский', createdAt: Date.now(), cards: [
+            { id: uid(), frontText: 'до', backText: 'house', createdAt: Date.now() },
+            { id: uid(), frontText: 'кошка', backText: 'cat', createdAt: Date.now() },
+            { id: uid(), frontText: 'собака', backText: 'dog', createdAt: Date.now() },
+          ],
+          wrongCards: []
+        };
+        data.sets.push(demo);
+        db.save(data);
+      }
+    }
+
+    // ----------------------- State & Router -----------------------
+    const state = { currentSetId: null, study: null };
+
+    const route = {
+      toHome(){ state.currentSetId = null; show('viewHome'); renderHome(); setTitle('Флэш-карточки'); },
+      toSet(id){ state.currentSetId = id; show('viewSet'); renderSet(); setTitle('Набор'); },
+      toStudy(){ show('viewStudy'); startStudy(); setTitle('Тренировка'); },
+      toResults(){ show('viewResults'); renderResults(); setTitle('Результаты'); },
+    };
+
+   function show(id){ 
+  ['viewHome','viewSet','viewStudy','viewResults'].forEach(v=>$('#'+v).classList.add('hidden')); 
+  $('#'+id).classList.remove('hidden'); 
+  updateBackButton(); 
+}
+   
+    function setTitle(t){ $('#title').textContent = t; }
+  function updateBackButton(){ 
+  const home = $('#viewHome').classList.contains('hidden')===false; 
+  $('#btnBack').classList.toggle('hidden', home);
+  
+  // Показывать кнопку завершения только на странице изучения
+  const studying = $('#viewStudy').classList.contains('hidden')===false;
+  $('#btnExitStudyTop').classList.toggle('hidden', !studying);
+  
+  // Скрывать кнопку сброса на странице изучения и показывать на других
+ $('#btnReset').classList.toggle('hidden', studying);
+}
+
+    // ----------------------- Home -----------------------
+    function renderHome(){
+      const data = db.load();
+      const grid = $('#setsGrid'); grid.innerHTML = '';
+      data.sets.forEach(set => {
+        const el = document.createElement('div'); el.className = 'folder';
+        el.innerHTML = `
+          <div class="actions">
+            <button class="btn warn btnEdit" title="Редактировать название">✏️</button>
+            <button class="btn danger btnDel">🗑️</button>
+          </div>
+          <div class="title">
+            <span style="font-size:22px">📁</span>
+            <span class="name">${escapeHtml(set.name)}</span>
+          </div>
+          <div class="meta"> Всего ${set.cards.length}. Неугаданных ${set.wrongCards ? set.wrongCards.length : 0}</div>
+        `;
+        el.addEventListener('click', e => {
+          if (e.target.closest('.actions')) return; // ignore clicks on controls
+          route.toSet(set.id);
+        });
+        el.querySelector('.btnDel').onclick = (ev)=>{ ev.stopPropagation(); if(confirm('Удалить набор?')){ delSet(set.id); renderHome(); } };
+       el.querySelector('.btnEdit').onclick = (ev)=>{ 
+  ev.stopPropagation(); 
+  const data = db.load(); // ← загружаем актуальные данные
+  const currentSet = data.sets.find(s => s.id === set.id); // ← находим актуальный набор
+  if (!currentSet) return;
+  
+  const newName = prompt('Новое название набора:', currentSet.name);
+  if (newName !== null && newName.trim() !== '') {
+    currentSet.name = newName.trim();
+    db.save(data); // ← сохраняем данны
+    renderHome();
+  }
+};
+        grid.appendChild(el);
+      });
+    }
+
+    function delSet(id){ const data = db.load(); const i = data.sets.findIndex(s=>s.id===id); if(i>=0){ data.sets.splice(i,1); db.save(data); } }
+
+    // ----------------------- Set View -----------------------
+   // ----------------------- Set View -----------------------
+function renderSet(){
+  const data = db.load();
+  const set = data.sets.find(s=>s.id===state.currentSetId);
+  if (!set) return route.toHome();
+  $('#setName').textContent = set.name;
+  const list = $('#cardsList'); list.innerHTML = '';
+
+  set.cards.forEach(card => {
+    const node = document.importNode($('#cardItemTmpl').content, true);
+    const root = node.querySelector('.item');
+    const eFront = node.querySelector('.edit-front'); eFront.value = card.frontText || '';
+    const eBack  = node.querySelector('.edit-back');  eBack.value  = card.backText || '';
+    const eFrontImg   = node.querySelector('.edit-front-img');
+    const eFrontCap   = node.querySelector('.edit-front-cap'); eFrontCap.value = card.frontImageCaption || '';
+    const eBackImg   = node.querySelector('.edit-back-img');
+    const eBackCap   = node.querySelector('.edit-back-cap'); eBackCap.value = card.backImageCaption || '';
+
+    // Добавьте saveData() после каждого изменения
+    eFront.addEventListener('input', ()=>{ 
+      card.frontText = eFront.value; 
+      card.updatedAt = Date.now(); 
+      saveData(); // ← ЭТА СТРОКА ДОБАВЛЯЕТСЯ
+    });
+    
+    eBack.addEventListener('input',  ()=>{ 
+      card.backText  = eBack.value;  
+      card.updatedAt = Date.now(); 
+      saveData(); // ← ЭТА СТРОКА ДОБАВЛЯЕТСЯ
+    });
+    
+    eFrontCap.addEventListener('input',   ()=>{ 
+      card.frontImageCaption = eFrontCap.value; 
+      card.updatedAt = Date.now(); 
+      saveData(); // ← ЭТА СТРОКА ДОБАВЛЯЕТСЯ
+    });
+    
+    eBackCap.addEventListener('input',   ()=>{ 
+      card.backImageCaption = eBackCap.value; 
+      card.updatedAt = Date.now(); 
+      saveData(); // ← ЭТА СТРОКА ДОБАВЛЯЕТСЯ
+    });
+    
+    eFrontImg.addEventListener('change', async (ev)=>{
+      const file = ev.target.files[0]; if(!file) return; 
+      card.frontImageDataURL = await readAndCompressImage(file); 
+      card.updatedAt = Date.now(); 
+      saveData(); // ← ЭТА СТРОКА ДОБАВЛЯЕТСЯ
+      renderSet(); 
+    });
+
+    eBackImg.addEventListener('change', async (ev)=>{
+      const file = ev.target.files[0]; if(!file) return; 
+      card.backImageDataURL = await readAndCompressImage(file); 
+      card.updatedAt = Date.now(); 
+      saveData(); // ← ЭТА СТРОКА ДОБАВЛЯЕТСЯ
+      renderSet(); 
+    });
+
+    root.querySelector('.btnDelete').onclick = ()=>{ 
+      if(confirm('Удалить карточку?')){ 
+        const data = db.load();
+        const set = data.sets.find(s => s.id === state.currentSetId);
+        if (!set) return;
+        const idx = set.cards.findIndex(c => c.id === card.id);
+        if (idx >= 0) {
+          set.cards.splice(idx, 1);
+          db.save(data);
+          renderSet();
+          renderHome();
+        }
+      } 
+    };
+       
+    list.appendChild(node);
+  });
+}
+
+   $('#btnAddCard').onclick = async ()=>{
+  const front = $('#frontInput').value.trim();
+  const back  = $('#backInput').value.trim();
+  const frontFile = $('#frontImgInput').files[0];
+  const frontCap  = $('#frontImgCaption').value.trim();
+  const backFile = $('#backImgInput').files[0];
+  const backCap  = $('#backImgCaption').value.trim();
+  
+  if (!front && !back && !frontFile && !backFile) { 
+    alert('Добавьте хотя бы текст на одной из сторон или изображение'); 
+    return; 
+  }
+  
+  const data = db.load();
+  const set = data.sets.find(s=>s.id===state.currentSetId); if(!set) return;
+  const card = { 
+    id: uid(), 
+    frontText: front, 
+    backText: back, 
+    frontImageCaption: frontCap,
+    backImageCaption: backCap, 
+    createdAt: Date.now() 
+  };
+  
+  if (frontFile) card.frontImageDataURL = await readAndCompressImage(frontFile);
+  if (backFile) card.backImageDataURL = await readAndCompressImage(backFile);
+  
+  set.cards.push(card); 
+  db.save(data);
+  
+  // Очищаем форму
+  $('#frontInput').value = ''; 
+  $('#backInput').value=''; 
+  $('#frontImgInput').value=''; 
+  $('#frontImgCaption').value='';
+  $('#backImgInput').value=''; 
+  $('#backImgCaption').value='';
+  
+  renderSet(); 
+  renderHome();
+};
+
+    $('#btnClearForm').onclick = ()=>{ 
+  $('#frontInput').value=''; 
+  $('#backInput').value=''; 
+  $('#frontImgInput').value=''; 
+  $('#frontImgCaption').value='';
+  $('#backImgInput').value=''; 
+  $('#backImgCaption').value=''; 
+};
+
+    $('#btnDeleteSet').onclick = ()=>{ const data = db.load(); const i = data.sets.findIndex(s=>s.id===state.currentSetId); if(i>=0 && confirm('Удалить весь набор?')){ data.sets.splice(i,1); db.save(data); route.toHome(); } };
+
+$('#btnResetSet').onclick = ()=>{ 
+  if(confirm('Сбросить неугаданные карточки в этом наборе?')) {
+    db.resetSet(state.currentSetId);
+    alert('Неугаданные карточки сброшены');
+    renderSet();
+    renderHome();
+  }
+};
+
+    $('#btnStartStudy').onclick = ()=>{ 
+      const set = db.load().sets.find(s=>s.id===state.currentSetId); 
+      if(!set || set.cards.length===0){ 
+        alert('В наборе нет карточек'); 
+        return; 
+      } 
+      
+      // Если есть неугаданные карточки, начинаем с них
+      let studyCards = set.cards;
+      if (set.wrongCards && set.wrongCards.length > 0) {
+        studyCards = set.cards.filter(card => set.wrongCards.includes(card.id));
+      }
+      
+      route.toStudy(); 
+    };
+
+    // ----------------------- Study Mode -----------------------
+    function startStudy(){
+      const data = db.load();
+      const set = data.sets.find(s=>s.id===state.currentSetId);
+      
+      // Берем либо все карточки, либо только неугаданные
+      let studyCards = set.cards;
+      if (set.wrongCards && set.wrongCards.length > 0) {
+        studyCards = set.cards.filter(card => set.wrongCards.includes(card.id));
+      }
+      
+      const order = shuffle([...studyCards.map(c=>c.id)]);
+      state.study = { setId: set.id, order, index: 0, wrong: [], right: [], flipped: false };
+      bindCardGestures();
+      updateStudyUI();
+    }
+
+    function currentCard(){ 
+      const data = db.load(); 
+      const set = data.sets.find(s=>s.id===state.currentSetId); 
+      const id = state.study.order[state.study.index]; 
+      return set.cards.find(c=>c.id===id); 
+    }
+
+    function updateStudyUI(){
+  const card = currentCard();
+  if (!card) { 
+    saveWrongCards();
+    route.toResults(); 
+    return; 
+  }
+  $('#progressChip').textContent = `${state.study.index+1} / ${state.study.order.length}`;
+  $('#frontCount').textContent = `№ ${state.study.index+1}`;
+  $('#backCount').textContent = `№ ${state.study.index+1}`;
+  
+  const front = renderCardSide(
+    card.frontText || '<i>— нет текста —</i>', 
+    card.frontImageDataURL, 
+    card.frontImageCaption, 
+    true
+  );
+  
+  const back = renderCardSide(
+    card.backText || '<i>— нет текста —</i>', 
+    card.backImageDataURL, 
+    card.backImageCaption
+  );
+  
+  $('#frontView').innerHTML = front;
+  $('#backView').innerHTML = back;
+  $('#studyCard').classList.toggle('flipped', state.study.flipped);
+}
+
+    function renderCardSide(text, img, cap, isFront = false){
+  return `
+    <div>${formatText(text)}</div>
+    ${img ? `<img src="${img}" alt="image" style="max-width: 100%; border-radius: 12px; margin-top: 10px;"/>` : ''}
+    ${cap ? `<div class="hint">${escapeHtml(cap)}</div>` : ''}
+  `;
+}
+
+    function nextCard(){
+      state.study.index++;
+      state.study.flipped = false;
+      if (state.study.index >= state.study.order.length) { 
+        // Сохраняем неугаданные карточки перед переходом к результатам
+        saveWrongCards();
+        route.toResults(); 
+      } else {
+        updateStudyUI();
+      }
+    }
+
+    function markRight(){ state.study.right.push(currentCard().id); nextCard(); }
+    function markWrong(){ state.study.wrong.push(currentCard().id); nextCard(); }
+
+    function saveWrongCards() {
+      const data = db.load();
+      const set = data.sets.find(s => s.id === state.currentSetId);
+      if (set) {
+        // Обновляем список неугаданных карточек
+        set.wrongCards = [...new Set(state.study.wrong)];
+        db.save(data);
+      }
+    }
+
+    // Buttons
+    $('#btnFlip').onclick = ()=>{ state.study.flipped = !state.study.flipped; $('#studyCard').classList.toggle('flipped'); };
+    $('#btnRight').onclick = ()=> markRight();
+    $('#btnWrong').onclick = ()=> markWrong();
+    
+
+    // Keyboard
+    document.addEventListener('keydown', (e)=>{
+      if ($('#viewStudy').classList.contains('hidden')) return;
+      if (e.key === ' ') { e.preventDefault(); $('#btnFlip').click(); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); markRight(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); markWrong(); }
+    });
+
+    // Touch gestures
+    let touchStartX = null, touchMoveX = null;
+    function bindCardGestures(){
+      const el = $('#studyCard');
+      el.addEventListener('click', ()=>{ $('#btnFlip').click(); });
+      el.addEventListener('touchstart', (e)=>{ touchStartX = e.changedTouches[0].clientX; touchMoveX = touchStartX; }, {passive:true});
+      el.addEventListener('touchmove', (e)=>{ touchMoveX = e.changedTouches[0].clientX; const dx = touchMoveX - touchStartX; el.style.transform = `translateX(${dx/5}px) rotate(${dx/15}deg)`; }, {passive:true});
+      el.addEventListener('touchend', ()=>{
+        const dx = touchMoveX - touchStartX; el.style.transform = '';
+        if (dx > 80) markRight(); else if (dx < -80) markWrong();
+      });
+    }
+
+    // ----------------------- Results -----------------------
+    function renderResults(){
+      const data = db.load();
+      const set = data.sets.find(s=>s.id===state.currentSetId);
+      const wrong = state.study?.wrong || [];
+      const wrongList = $('#wrongList'); wrongList.innerHTML='';
+      wrong.forEach(id=>{
+        const c = set.cards.find(x=>x.id===id); if(!c) return;
+        const div = document.createElement('div'); div.className='item';
+        div.innerHTML = `
+          <div>
+            <div class="field"><label>Вопрос</label><div>${formatText(c.frontText||'')}</div></div>
+            <div class="field"><label>Ответ</label><div>${formatText(c.backText||'')}</div></div>
+            ${c.backImageDataURL ? `<img src="${c.backImageDataURL}" style="max-width:220px;border-radius:10px">` : ''}
+            ${c.backImageCaption ? `<div class="hint">${escapeHtml(c.backImageCaption)}</div>` : ''}
+          </div>
+          <div class="row" style="flex-direction: column; gap:8px;">
+           
+          </div>
+        `;
+        wrongList.appendChild(div);
+      });
+    }
+
+    $('#btnRetryWrong').onclick = ()=>{
+      if (!state.study || !state.study.wrong.length) { alert('Нет ошибочных карточек'); return; }
+      state.study.order = [...state.study.wrong]; state.study.right = []; state.study.wrong = []; state.study.index = 0; route.toStudy();
+    };
+
+   $('#btnResultsHome').onclick = ()=> route.toSet(state.currentSetId);
+
+    // ----------------------- Utils -----------------------
+    function saveData(){ const data = db.load(); db.save(data); }
+
+    function createSet(){
+      const name = prompt('Название набора:', 'Новый набор');
+      const data = db.load();
+      data.sets.push({ 
+        id: uid(), 
+        name: name || 'Без названия', 
+        createdAt: Date.now(), 
+        cards: [],
+        wrongCards: []
+      });
+      db.save(data); renderHome();
+    }
+
+    function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+    function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, m=> ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[m]) ); }
+
+    function formatText(s){ s = escapeHtml(s||''); // simple markdown-ish: **bold**, *italic*, `code`, newlines
+      s = s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>').replace(/`(.+?)`/g, '<code>$1</code>');
+      return s.replace(/\n/g, '<br>'); }
+
+    async function readAndCompressImage(file){
+      const bmp = await createImageBitmap(file);
+      const maxDim = 1024;
+      const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
+      const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+      const cvs = document.createElement('canvas'); cvs.width = w; cvs.height = h;
+      const ctx = cvs.getContext('2d'); ctx.drawImage(bmp, 0, 0, w, h);
+      return cvs.toDataURL('image/jpeg', 0.8);
+    }
+
+    function previewCard(card){
+      const html = `\n        <div style="text-align:left">\n          <div class="field"><label>Вопрос</label><div>${formatText(card.frontText||'')}</div></div>\n          <div class="field"><label>Ответ</label><div>${formatText(card.backText||'')}</div></div>\n          ${card.backImageDataURL ? `<img src='${card.backImageDataURL}' style='max-width:100%;border-radius:12px'>` : ''}\n          ${card.backImageCaption ? `<div class='hint'>${escapeHtml(card.backImageCaption)}</div>` : ''}\n        </div>`;
+      dialog('Просмотр карточки', html);
+    }
+
+    window.previewCardId = function(id){ const set = db.load().sets.find(s=>s.id===state.currentSetId); const card = set.cards.find(c=>c.id===id); if(card) previewCard(card); }
+
+    function dialog(title, inner){
+      const dlg = document.createElement('div');
+      dlg.style.cssText = 'position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.5);z-index:50;padding:16px;';
+      dlg.innerHTML = `<div class="panel" style="max-width: 720px; width: 100%;"><div class="row" style="justify-content: space-between;align-items:center"><h3 style="margin:0">${title}</h3><button class="btn" id="dlgClose">✖️</button></div><div style="margin-top:10px">${inner}</div></div>`;
+      document.body.appendChild(dlg); dlg.addEventListener('click', (e)=>{ if(e.target===dlg) close(); });
+      dlg.querySelector('#dlgClose').onclick = close;
+      function close(){ dlg.remove(); }
+    }
+
+  function hookTopbar(){
+  $('#btnBack').onclick = ()=>{
+    if (!$('#viewHome').classList.contains('hidden')) return;
+    if (!$('#viewStudy').classList.contains('hidden')) { 
+      saveWrongCards();
+      route.toSet(state.currentSetId); 
+      return; 
+    }
+    route.toHome();
+  };
+  $('#btnNewSet').onclick = createSet;
+  $('#btnReset').onclick = ()=> {
+    if(confirm('Сбросить неугаданные карточки во ВСЕХ наборах?')) {
+      db.reset();
+    }
+  };
+  $('#btnExitStudyTop').onclick = () => { 
+    saveWrongCards(); 
+    route.toResults(); 
+  };
+}
+
+    function init(){ ensureDemo(); hookTopbar(); route.toHome(); }
+
+    // Boot
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
